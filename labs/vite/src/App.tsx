@@ -5,7 +5,7 @@ import { validarCatalogo } from "./validarCatalogo";
 import { TarjetaHeroe } from "./TarjetaHeroe";
 import { catalogoInvalido } from "./fixtures/catalogoInvalido";
 import { filtrarHeroes } from "../../../packages/dominio/filtrar";
-
+import { resumirEquipo } from "../../../packages/dominio/resumir";
 export function App() {
   const [carga, setCarga] = useState<EstadoCarga<Heroe[]>>({
     estado: "cargando",
@@ -13,6 +13,16 @@ export function App() {
   const [intento, setIntento] = useState(0);
   const [seleccionado, setSeleccionado] = useState<Heroe | null>(null);
   const [busqueda, setBusqueda] = useState("");
+  const [equipo, setEquipo] = useState<Heroe[]>([]);
+
+  const reclutar = (heroe: Heroe) => {
+    setSeleccionado(heroe);
+    setEquipo((actual) =>
+      actual.some((h) => h.id === heroe.id) ? actual : [...actual, heroe],
+    );
+  };
+
+  const resumen = resumirEquipo(equipo);
 
   useEffect(() => {
     if (new URLSearchParams(location.search).get("fixture") === "invalido") {
@@ -79,12 +89,23 @@ export function App() {
           <p>
             Héroe seleccionado: {seleccionado ? seleccionado.nombre : "ninguno"}
           </p>
+          <section>
+            <h3>Mi equipo ({equipo.length})</h3>
+            <p>
+              Coste total: {resumen.coste} créditos · Potencia:{" "}
+              {resumen.potencia}
+            </p>
+            <p>
+              Roles:{" "}
+              {resumen.roles.length > 0 ? resumen.roles.join(", ") : "ninguno"}
+            </p>
+          </section>
           <div className="catalogo">
             {filtrarHeroes(carga.datos, busqueda).map((heroe) => (
               <TarjetaHeroe
                 key={heroe.id}
                 heroe={heroe}
-                onReclutar={setSeleccionado}
+                onReclutar={reclutar}
               />
             ))}
           </div>
