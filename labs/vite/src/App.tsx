@@ -7,7 +7,7 @@ import { catalogoInvalido } from "./fixtures/catalogoInvalido";
 import { filtrarHeroes } from "../../../packages/dominio/filtrar";
 import { resumirEquipo } from "../../../packages/dominio/resumir";
 import { reclutar, sumarCreditos } from "../../../packages/dominio/reclutar";
-
+import { etiquetaMision } from "../../../packages/dominio/etiqueta";
 export function App() {
   const [carga, setCarga] = useState<EstadoCarga<Heroe[]>>({
     estado: "cargando",
@@ -16,7 +16,10 @@ export function App() {
   const [seleccionado, setSeleccionado] = useState<Heroe | null>(null);
   const [busqueda, setBusqueda] = useState("");
   const [equipo, setEquipo] = useState<Heroe[]>([]);
-
+  const [mision, setMision] = useState<
+    { nombre?: string | null; presupuesto?: number | null } | undefined
+  >(undefined);
+  const etiqueta = etiquetaMision(mision);
   const manejarReclutar = (heroe: Heroe) => {
     setSeleccionado(heroe);
     setEquipo((actual) => reclutar(actual, heroe));
@@ -102,6 +105,18 @@ export function App() {
             {equipo.length === 4 && (
               <p>Equipo completo: no puedes reclutar más héroes.</p>
             )}
+          </section>
+          <section>
+            <h3>Misión: {etiqueta.nombre}</h3>
+            <p>Presupuesto: {etiqueta.presupuesto} créditos</p>
+            <button onClick={() => setMision(undefined)}>Sin misión</button>
+            <button
+              onClick={() =>
+                setMision({ nombre: "Patrulla nocturna", presupuesto: 0 })
+              }
+            >
+              Misión con presupuesto 0
+            </button>
           </section>
           <div className="catalogo">
             {filtrarHeroes(carga.datos, busqueda).map((heroe) => (
