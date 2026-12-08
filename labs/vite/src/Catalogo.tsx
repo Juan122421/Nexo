@@ -6,14 +6,10 @@ import { TarjetaHeroe } from "./TarjetaHeroe";
 import { serializarFiltros } from "../../../packages/dominio/filtros";
 
 const URL_CATALOGO =
-  (import.meta.env.VITE_API_URL ||
-    "https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v1") + "/catalogo";
+  (import.meta.env.VITE_API_URL || "https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v1") +
+  "/catalogo";
 
-export function Catalogo({
-  onReclutar,
-}: {
-  onReclutar: (heroe: Heroe) => void;
-}) {
+export function Catalogo({ onReclutar }: { onReclutar: (heroe: Heroe) => void }) {
   const { carga, reintentar } = useCatalogo(URL_CATALOGO);
   const [busqueda, setBusqueda] = useState("");
   const [rol, setRol] = useState("");
@@ -29,9 +25,7 @@ export function Catalogo({
   }
 
   const roles = [...new Set(carga.datos.map((h) => h.rol))];
-  const visibles = filtrarHeroes(carga.datos, busqueda).filter(
-    (h) => rol === "" || h.rol === rol,
-  );
+  const visibles = filtrarHeroes(carga.datos, busqueda).filter((h) => rol === "" || h.rol === rol);
   return (
     <>
       <h2>{carga.datos.length} héroes disponibles</h2>
