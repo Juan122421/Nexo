@@ -5,7 +5,7 @@ import { Catalogo } from "./Catalogo";
 import { useReducer, useState } from "react";
 import { equipoReducer } from "../../../packages/dominio/equipoReducer";
 import { sumarCreditos } from "../../../packages/dominio/reclutar";
-
+import { EstadoCatalogo } from "./EstadoCatalogo";
 export function App() {
   const [mostrarCatalogo, setMostrarCatalogo] = useState(true);
   const [seleccionado, setSeleccionado] = useState<Heroe | null>(null);
@@ -18,7 +18,10 @@ export function App() {
   const [conocidos, setConocidos] = useState<Record<number, Heroe>>({});
   const equipo = ids.flatMap((id) => (conocidos[id] ? [conocidos[id]] : []));
   const resumen = resumirEquipo(equipo);
-
+  const [demo, setDemo] = useState<"cargando" | "error" | "vacio" | "lista">(
+    "lista",
+  );
+  const [mensajeDemo, setMensajeDemo] = useState("");
   const manejarReclutar = (heroe: Heroe) => {
     setSeleccionado(heroe);
     setConocidos((actual) => ({ ...actual, [heroe.id]: heroe }));
@@ -79,7 +82,31 @@ export function App() {
           Misión con presupuesto 0
         </button>
       </section>
-
+      <section>
+        <h3>Prueba de EstadoCatalogo</h3>
+        {(["cargando", "error", "vacio", "lista"] as const).map((d) => (
+          <button key={d} type="button" onClick={() => setDemo(d)}>
+            {d}
+          </button>
+        ))}
+        <EstadoCatalogo
+          estado={demo === "vacio" || demo === "lista" ? "listo" : demo}
+          heroes={
+            demo === "lista"
+              ? [
+                  { id: 37, nombre: "Raíz" },
+                  { id: 38, nombre: "Bruma" },
+                ]
+              : []
+          }
+          error="No pudimos cargar los héroes"
+          onReintentar={() => setDemo("lista")}
+          onSeleccionar={(id) =>
+            setMensajeDemo("Seleccionaste el héroe con id " + id)
+          }
+        />
+        {mensajeDemo && <p>{mensajeDemo}</p>}
+      </section>
       <button onClick={() => setMostrarCatalogo((v) => !v)}>
         {mostrarCatalogo ? "Ocultar catálogo" : "Mostrar catálogo"}
       </button>
